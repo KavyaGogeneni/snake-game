@@ -1,0 +1,179 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+@theme {
+  --font-pixel: "Press Start 2P", ui-monospace, monospace;
+  --font-terminal: "VT323", ui-monospace, monospace;
+}
+
+html, body {
+  background-color: #000;
+  color: #0ff;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--font-terminal);
+  text-transform: uppercase;
+  user-select: none;
+}
+
+/* Screen tearing & scanlines */
+.scanlines {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 50;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.5));
+  background-size: 100% 4px;
+}
+
+.crt-flicker {
+  animation: flicker 0.12s infinite;
+  pointer-events: none;
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 255, 255, 0.02);
+  z-index: 51;
+  mix-blend-mode: overlay;
+}
+
+@keyframes flicker {
+  0% { opacity: 0.8; }
+  50% { opacity: 0.95; }
+  100% { opacity: 0.8; }
+}
+
+/* Glitch text effect */
+.glitch {
+  position: relative;
+  color: #fff;
+  display: inline-block;
+}
+.glitch::before, .glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+.glitch::before {
+  left: 2px;
+  text-shadow: -2px 0 #f0f;
+  clip-path: inset(24% 0 43% 0);
+  animation: glitch-anim-1 2s infinite linear alternate-reverse;
+  z-index: -1;
+}
+.glitch::after {
+  left: -2px;
+  text-shadow: -2px 0 #0ff;
+  clip-path: inset(58% 0 12% 0);
+  animation: glitch-anim-2 3s infinite linear alternate-reverse;
+  z-index: -1;
+}
+
+@keyframes glitch-anim-1 {
+  0% { clip-path: inset(20% 0 80% 0); transform: translate(0,0); }
+  20% { clip-path: inset(60% 0 10% 0); transform: translate(-2px,1px); }
+  40% { clip-path: inset(40% 0 50% 0); transform: translate(2px,-1px); }
+  60% { clip-path: inset(80% 0 5% 0); transform: translate(-2px,-2px); }
+  80% { clip-path: inset(10% 0 70% 0); transform: translate(2px,2px); }
+  100% { clip-path: inset(30% 0 20% 0); transform: translate(0,0); }
+}
+@keyframes glitch-anim-2 {
+  0% { clip-path: inset(10% 0 60% 0); transform: translate(0,0); }
+  20% { clip-path: inset(30% 0 20% 0); transform: translate(2px, -2px); }
+  40% { clip-path: inset(70% 0 10% 0); transform: translate(-2px, 2px); }
+  60% { clip-path: inset(50% 0 30% 0); transform: translate(2px, 1px); }
+  80% { clip-path: inset(5% 0 80% 0); transform: translate(-1px, -1px); }
+  100% { clip-path: inset(90% 0 5% 0); transform: translate(0,0); }
+}
+
+/* Interactive Glitch Block for the canvas */
+.glitch-block {
+  position: relative;
+}
+.glitch-block::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border: 2px solid #f0f;
+  transform: translate(4px, 4px);
+  z-index: -1;
+  animation: rgb-split 4s infinite alternate;
+  pointer-events: none;
+}
+.glitch-block::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border: 2px solid #0ff;
+  transform: translate(-4px, -4px);
+  z-index: -2;
+  animation: rgb-split-reverse 4s infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes rgb-split {
+  0%, 90% { transform: translate(4px, 4px); }
+  92% { transform: translate(-2px, 5px); border-color: #0ff; }
+  94% { transform: translate(5px, -2px); border-color: #f0f; }
+  96% { transform: translate(-5px, -5px); border-color: #fff; }
+  100% { transform: translate(4px, 4px); }
+}
+@keyframes rgb-split-reverse {
+  0%, 90% { transform: translate(-4px, -4px); }
+  92% { transform: translate(2px, -5px); border-color: #f0f; }
+  94% { transform: translate(-5px, 2px); border-color: #0ff; }
+  96% { transform: translate(5px, 5px); border-color: #fff; }
+  100% { transform: translate(-4px, -4px); }
+}
+
+/* Buttons */
+.cmd-btn {
+  background: transparent;
+  border: none;
+  color: #0ff;
+  font-family: var(--font-pixel);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.1s;
+}
+.cmd-btn:hover {
+  background: #0ff;
+  color: #000;
+  box-shadow: 4px 4px 0 #f0f;
+  transform: translate(-2px, -2px);
+}
+.cmd-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: inset 2px 2px 0 #000;
+}
+
+/* Raw selection */
+::selection {
+  background: #f0f;
+  color: #000;
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+  background: #000;
+}
+::-webkit-scrollbar-track {
+  border-left: 2px solid #333;
+}
+::-webkit-scrollbar-thumb {
+  background: #0ff;
+  border: 2px solid #000;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #f0f;
+}
+::-webkit-scrollbar-corner {
+  background: #000;
+}
